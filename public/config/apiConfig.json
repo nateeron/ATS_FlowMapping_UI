@@ -9,6 +9,10 @@
     "Name_DataBase": "/api/GetMap/Get_DataBaseName_API",
     "Name_Stored": "/api/GetMap/Get_StoredName_API",
     "Get_ADM_Map_Project_API": "/api/GetMap/Get_ADM_Map_Project_API",
-    "Get_ADM_Map_API_Store": "/api/GetMap/Get_ADM_Map_API_Store"
+    "Get_ADM_Map_API_Store": "/api/GetMap/Get_ADM_Map_API_Store",
+    "Get_Mapping_By_UiFunctionId": "/api/GetMap/Get_Mapping_By_UiFunctionId",
+    "Get_Mapping_By_StoredId": "/api/GetMap/Get_Mapping_By_StoredId"
+    
+
   }
 }

@@ -3,7 +3,7 @@ import { getApiUrl } from '../config/apiConfig'
 export async function fetchBoxData(config, boxKey, activeFilter = null) {
   const url = getApiUrl(config, boxKey)
   const bodyValue = activeFilter != null && activeFilter !== '' ? activeFilter : ''
-  const body = { [boxKey]: bodyValue }
+  const body = { [boxKey]: bodyValue, val: bodyValue }
 
   const res = await fetch(url, {
     method: 'POST',
@@ -40,4 +40,40 @@ export async function fetchMapProjectApi(config) {
 
 export async function fetchMapApiStore(config) {
   return fetchMapEndpoint(config, 'Get_ADM_Map_API_Store')
+}
+
+export async function fetchMappingByStoredId(config, idStored) {
+  const url = getApiUrl(config, 'Get_Mapping_By_StoredId')
+  const body = { id_Stored: idStored }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw new Error(`API error ${res.status}: ${url}`)
+  const data = await res.json()
+  const list = Array.isArray(data) ? data : data?.items ?? data?.data ?? (data ? [data] : [])
+  return list
+}
+
+export async function fetchMappingByUiFunctionId(config, idFnUi) {
+  const url = getApiUrl(config, 'Get_Mapping_By_UiFunctionId')
+  const body = { Id_FN_UI: idFnUi }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw new Error(`API error ${res.status}: ${url}`)
+  const data = await res.json()
+  const list = Array.isArray(data) ? data : data?.items ?? data?.data ?? (data ? [data] : [])
+  return list
 }

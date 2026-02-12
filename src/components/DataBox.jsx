@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { BOX_LIST_FIELDS } from '../config/apiConfig'
 
 const LABEL_DISPLAY = {
   ServiceName: 'Service Name',
@@ -10,9 +11,19 @@ const LABEL_DISPLAY = {
   Name_Stored: 'Stored',
 }
 
+const TEXT_FALLBACKS = {
+  ServiceName: ['uI_ServiceName', 'UI_ServiceName', 'ServiceName'],
+  UIFunctionName: ['Name_FN_UI', 'UIFunctionName'],
+  ProjectBase_API_Name: ['ProjectBase_Name', 'ProjectBase_API_Name'],
+  Name_API_ControllerName: ['ControllerName', 'controllerName', 'Name_API_ControllerName'],
+  Name_API_Function: ['Name_API_Function'],
+  Name_Stored: ['Name_Stored'],
+}
+
 export default function DataBox({ boxKey, list = [], loading, error, onItemClick, onReload, activeId }) {
   const [search, setSearch] = useState('')
   const label = LABEL_DISPLAY[boxKey] ?? boxKey
+  const fields = BOX_LIST_FIELDS[boxKey]
 
   const filtered = useMemo(() => {
     if (!search.trim()) return list
@@ -23,51 +34,32 @@ export default function DataBox({ boxKey, list = [], loading, error, onItemClick
     })
   }, [list, search])
 
+  // value = id (จาก schema valueKey)
+  const itemId = (item) => {
+    if (item == null) return ''
+    if (typeof item !== 'object') return String(item)
+    if (fields?.valueKey != null && item[fields.valueKey] != null)
+      return String(item[fields.valueKey])
+    const idKey = Object.keys(item).find((k) => k.startsWith('id_') && item[k] != null)
+    if (idKey) return String(item[idKey])
+    if (item.id != null) return String(item.id)
+    return String(item)
+  }
+
+  // text = ชื่อแสดง (จาก schema textKey)
   const displayValue = (item) => {
     if (item == null) return '—'
     if (typeof item !== 'object') return String(item)
-
-    // แสดงตาม column ของแต่ละ Box จากผล SQL
-    if (boxKey === 'ServiceName') {
-      const v = item.uI_ServiceName ?? item.ServiceName ?? item.UI_ServiceName
-      if (v != null) return String(v)
+    const keys = TEXT_FALLBACKS[boxKey] ?? (fields?.textKey ? [fields.textKey] : [])
+    for (const k of keys) {
+      if (item[k] != null) return String(item[k])
     }
-
-    if (boxKey === 'UIFunctionName') {
-      const v = item.UIFunctionName ?? item.Name_FN_UI
-      if (v != null) return String(v)
-    }
-
-    if (boxKey === 'ProjectBase_API_Name') {
-      const v = item.ProjectBase_API_Name ?? item.ProjectBase_Name
-      if (v != null) return String(v)
-    }
-
-    if (boxKey === 'Name_API_ControllerName') {
-      const v = item.controllerName ?? item.ControllerName ?? item.Name_API_ControllerName
-      if (v != null) return String(v)
-    }
-
-    if (boxKey === 'Name_API_Function') {
-      const v = item.Name_API_Function
-      if (v != null) return String(v)
-    }
-
     const nameKey = Object.keys(item).find((k) => k.startsWith('name_') && item[k] != null)
     if (nameKey) return String(item[nameKey])
     if (item.name != null) return item.name
     if (item.label != null) return item.label
     if (item.id != null) return String(item.id)
     return item.value ?? JSON.stringify(item).slice(0, 60)
-  }
-
-  const itemId = (item) => {
-    if (item == null) return ''
-    if (typeof item !== 'object') return String(item)
-    const idKey = Object.keys(item).find((k) => k.startsWith('id_') && item[k] != null)
-    if (idKey) return String(item[idKey])
-    if (item.id != null) return String(item.id)
-    return String(item)
   }
 
   const getStoredRowValues = (item) => {
@@ -78,10 +70,30 @@ export default function DataBox({ boxKey, list = [], loading, error, onItemClick
     return { db: String(db), stored: String(stored) }
   }
 
+  const getUiFunctionRowValues = (item) => {
+    if (item == null || typeof item !== 'object')
+      return { fn: '—', path: '—' }
+    const fn =
+      item.Name_FN_UI ??
+      item.name_FN_UI ??
+      item.UIFunctionName ??
+      item.uIFunctionName ??
+      '—'
+    const path =
+      item.Path_FU ??
+      item.path_FU ??
+      item.Path ??
+      item.path ??
+      '—'
+    return { fn: String(fn), path: String(path) }
+  }
+
   const isStoredBox = boxKey === 'Name_Stored'
+  const isUiFunctionBox = boxKey === 'UIFunctionName'
+  const isMutedBox = !isUiFunctionBox && !isStoredBox
 
   return (
-    <div className="data-box">
+    <div className={`data-box ${isMutedBox ? 'data-box--muted' : ''}`}>
       <div className="data-box-header">
         <span className="data-box-label">{label}</span>
         <div className="data-box-header-actions">
@@ -126,48 +138,76 @@ export default function DataBox({ boxKey, list = [], loading, error, onItemClick
                 <span className="data-box-item-col">{LABEL_DISPLAY.Name_Stored}</span>
               </li>
             )}
+            {isUiFunctionBox && (
+              <li className="data-box-item data-box-item--header" aria-hidden>
+                <span className="data-box-item-col">UI Function Name</span>
+                <span className="data-box-item-col">Path</span>
+              </li>
+            )}
             {filtered.map((item, i) => {
-            const id = itemId(item) || `item-${i}`
-            const isActive = activeId != null && activeId !== '' && id === String(activeId)
-            if (isStoredBox) {
-              const { db, stored } = getStoredRowValues(item)
+              const id = itemId(item) || `item-${i}`
+              const isActive = activeId != null && activeId !== '' && id === String(activeId)
+              const handleClick = () => onItemClick?.(item, boxKey)
+              if (isStoredBox) {
+                const { db, stored } = getStoredRowValues(item)
+                return (
+                  <li
+                    key={id}
+                    className={`data-box-item data-box-item--row-cols2 ${isActive ? 'data-box-item--active' : ''}`}
+                    onClick={handleClick}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        handleClick()
+                      }
+                    }}
+                  >
+                    <span className="data-box-item-col" title={db}>{db}</span>
+                    <span className="data-box-item-col" title={stored}>{stored}</span>
+                  </li>
+                )
+              }
+              if (isUiFunctionBox) {
+                const { fn, path } = getUiFunctionRowValues(item)
+                return (
+                  <li
+                    key={id}
+                    className={`data-box-item data-box-item--row-cols2 ${isActive ? 'data-box-item--active' : ''}`}
+                    onClick={handleClick}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        handleClick()
+                      }
+                    }}
+                  >
+                    <span className="data-box-item-col" title={fn}>{fn}</span>
+                    <span className="data-box-item-col" title={path}>{path}</span>
+                  </li>
+                )
+              }
               return (
                 <li
                   key={id}
-                  className={`data-box-item data-box-item--row-cols2 ${isActive ? 'data-box-item--active' : ''}`}
-                  onClick={() => onItemClick?.(item, boxKey)}
+                  className={`data-box-item ${isActive ? 'data-box-item--active' : ''}`}
+                  onClick={handleClick}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
-                      onItemClick?.(item, boxKey)
+                      handleClick()
                     }
                   }}
                 >
-                  <span className="data-box-item-col" title={db}>{db}</span>
-                  <span className="data-box-item-col" title={stored}>{stored}</span>
+                  {displayValue(item)}
                 </li>
               )
-            }
-            return (
-              <li
-                key={id}
-                className={`data-box-item ${isActive ? 'data-box-item--active' : ''}`}
-                onClick={() => onItemClick?.(item, boxKey)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    onItemClick?.(item, boxKey)
-                  }
-                }}
-              >
-                {displayValue(item)}
-              </li>
-            )
-          })}
+            })}
           </>
         )}
       </ul>

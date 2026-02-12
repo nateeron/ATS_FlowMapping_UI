@@ -55,6 +55,50 @@
   color: var(--text);
 }
 
+.app-topbar {
+  margin: 8px 16px 4px;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.app-topbar-card {
+  background: linear-gradient(135deg, rgba(32, 38, 45, 0.95), rgba(22, 27, 34, 0.95));
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  padding: 8px 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.app-topbar-item {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text);
+}
+
+.app-topbar-item:last-child {
+  margin-bottom: 0;
+}
+
+.app-topbar-label {
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.app-topbar-text {
+  color: var(--text);
+  margin-right: 4px;
+}
+
+.app-topbar-id {
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+
+.app-topbar-item:last-child {
+  margin-bottom: 0;
+}
+
 .app-active {
   font-size: 0.85rem;
   color: var(--text-muted);
@@ -267,8 +311,11 @@
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.85rem;
-  color: var(--text);
   transition: background 0.15s ease;
+}
+
+.data-box--muted .data-box-item:not(.data-box-item--active):not(.data-box-item--loading):not(.data-box-item--empty):not(.data-box-item--error) {
+  color: #f59b3e;
 }
 
 .data-box-item:hover {
