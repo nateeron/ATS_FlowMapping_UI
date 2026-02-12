@@ -1,0 +1,1160 @@
+[
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_API_Controller",
+    "columns": [
+      {
+        "column_name": "id_Controller",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "ControllerName",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_API_Function",
+    "columns": [
+      {
+        "column_name": "id_API_Function",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Name_API_Function",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 255
+      },
+      {
+        "column_name": "priority_API_Function",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_API_ProjectBase",
+    "columns": [
+      {
+        "column_name": "id_API_ProjectBase",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "ProjectBase_Name",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_API_ProjectName",
+    "columns": [
+      {
+        "column_name": "id_Project",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Name_Project",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 255
+      },
+      {
+        "column_name": "priority_Project",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_DB_StoredName",
+    "columns": [
+      {
+        "column_name": "id_Stored",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Name_DataBase",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 255
+      },
+      {
+        "column_name": "Name_Stored",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 255
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_Map_API_Store",
+    "columns": [
+      {
+        "column_name": "id_Map_API_Store",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_Stored",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_Controller",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_API_Function",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_Map_Project_API",
+    "columns": [
+      {
+        "column_name": "id_Map_Project_API",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_Project",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_Controller",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_API_Function",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_API_ProjectBase",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_Map_UI_Project",
+    "columns": [
+      {
+        "column_name": "id_Map_UI_Project",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_FN_UI",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_Map_Project_API",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_UI_Function",
+    "columns": [
+      {
+        "column_name": "id_FN_UI",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "id_UI_Service",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Name_FN_UI",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 255
+      },
+      {
+        "column_name": "Path_FU",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 512
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "ADM_UI_Service",
+    "columns": [
+      {
+        "column_name": "id_UI_ServiceName",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UI_ServiceName",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Detail",
+    "columns": [
+      {
+        "column_name": "Detail_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Detail_Type_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Data",
+        "data_type": "nvarchar",
+        "is_nullable": "NO",
+        "character_maximum_length": -1
+      },
+      {
+        "column_name": "Priority",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Active",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Delete",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_By",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_By",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_Date",
+        "data_type": "datetime",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_Date",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CanView",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "test",
+        "data_type": "binary",
+        "is_nullable": "YES",
+        "character_maximum_length": 5000
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Detail_Type",
+    "columns": [
+      {
+        "column_name": "Detail_Type_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Detail_Type_name",
+        "data_type": "nvarchar",
+        "is_nullable": "NO",
+        "character_maximum_length": 1024
+      },
+      {
+        "column_name": "Is_Active",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Delete",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_By",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_By",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_Date",
+        "data_type": "datetime",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_Date",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Detail_UserManageAction",
+    "columns": [
+      {
+        "column_name": "Detail_UserManageAction_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Detail_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UserCanView",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UserCanEdit",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Main",
+    "columns": [
+      {
+        "column_name": "Main_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Main_name",
+        "data_type": "nvarchar",
+        "is_nullable": "NO",
+        "character_maximum_length": 1024
+      },
+      {
+        "column_name": "Is_Active",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Delete",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_By",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_By",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_Date",
+        "data_type": "datetime",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_Date",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CanView",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Priority",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Main_UserManageAction",
+    "columns": [
+      {
+        "column_name": "Main_UserManageAction_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Main_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UserCanView",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UserCanEdit",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Map_Main_Subject",
+    "columns": [
+      {
+        "column_name": "Map_Main_Subject_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Main_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Subject_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Active",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Delete",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_By",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_By",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_Date",
+        "data_type": "datetime",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_Date",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Map_Subject_Detail",
+    "columns": [
+      {
+        "column_name": "Map_Subject_Detail_Detail_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Map_Main_Subject_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Active",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Delete",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_By",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_By",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_Date",
+        "data_type": "datetime",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_Date",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Map_Subject_Detail_Detail",
+    "columns": [
+      {
+        "column_name": "Map_Subject_Detail_Detail_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Subject_Detail_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Detail_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Active",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Delete",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_By",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_By",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_Date",
+        "data_type": "datetime",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_Date",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Subject_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Subject",
+    "columns": [
+      {
+        "column_name": "Subject_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Subject_name",
+        "data_type": "nvarchar",
+        "is_nullable": "NO",
+        "character_maximum_length": 1024
+      },
+      {
+        "column_name": "Parent_Subject_ID",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Active",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Delete",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_By",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_By",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_Date",
+        "data_type": "datetime",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_Date",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Priority",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CanView",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "Subject_Detail",
+    "columns": [
+      {
+        "column_name": "Subject_Detail_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Subject_Detail_name",
+        "data_type": "nvarchar",
+        "is_nullable": "NO",
+        "character_maximum_length": 1024
+      },
+      {
+        "column_name": "Parent_Subject_Detail_ID",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Priority",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Active",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Is_Delete",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_By",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_By",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Created_Date",
+        "data_type": "datetime",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Updated_Date",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CanView",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "SubjectDetail_UserManageAction",
+    "columns": [
+      {
+        "column_name": "SubjectDetail_UserManageAction_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "SubjectDetail_ID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UserCanView",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UserCanEdit",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
+    "table_name": "UserLogin",
+    "columns": [
+      {
+        "column_name": "UserID",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IDName",
+        "data_type": "nvarchar",
+        "is_nullable": "NO",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "Username",
+        "data_type": "nvarchar",
+        "is_nullable": "NO",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "Password",
+        "data_type": "nvarchar",
+        "is_nullable": "NO",
+        "character_maximum_length": -1
+      },
+      {
+        "column_name": "Email",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "Level",
+        "data_type": "numeric",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "confirmEmail",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      }
+    ]
+  }
+]

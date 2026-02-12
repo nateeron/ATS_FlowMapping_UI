@@ -1,0 +1,14 @@
+{
+  "baseUrl": "http://localhost:8012",
+  "subApis": {
+    "ServiceName": "/api/GetMap/Get_ADM_UI_Service",
+    "UIFunctionName": "/api/GetMap/Get_ADM_UI_Function",
+    "ProjectBase_API_Name": "/api/GetMap/Get_ADM_API_ProjectName",
+    "Name_API_ControllerName": "/api/GetMap/Get_ADM_API_Controller",
+    "Name_API_Function": "/api/GetMap/Get_FunctionName_API",
+    "Name_DataBase": "/api/GetMap/Get_DataBaseName_API",
+    "Name_Stored": "/api/GetMap/Get_StoredName_API",
+    "Get_ADM_Map_Project_API": "/api/GetMap/Get_ADM_Map_Project_API",
+    "Get_ADM_Map_API_Store": "/api/GetMap/Get_ADM_Map_API_Store"
+  }
+}
