@@ -11,7 +11,7 @@ const BOX_KEYS = [
 // จาก schema_ADILibrary.json: แต่ละ Box ใช้ value = id, text = ชื่อแสดง
 const BOX_LIST_FIELDS = {
   ServiceName: { valueKey: 'id_UI_ServiceName', textKey: 'uI_ServiceName' },
-  UIFunctionName: { valueKey: 'id_FN_UI', textKey: 'Name_FN_UI' },
+  UIFunctionName: { valueKey: 'id_UI_Function', textKey: 'name_UIFunction' },
   ProjectBase_API_Name: { valueKey: 'id_API_ProjectBase', textKey: 'ProjectBase_Name' },
   Name_API_ControllerName: { valueKey: 'id_Controller', textKey: 'ControllerName' },
   Name_API_Function: { valueKey: 'id_API_Function', textKey: 'Name_API_Function' },
@@ -22,36 +22,33 @@ const BOX_LIST_FIELDS = {
 // ใช้สำหรับเอาไป match กับ list เดิมในแต่ละ Box
 const BOX_MAP_ID_FIELDS = {
   ServiceName: 'Id_UI_ServiceName',
-  UIFunctionName: 'Id_FN_UI',
+  UIFunctionName: 'Id_UI_Function',
   ProjectBase_API_Name: 'Id_API_ProjectBase',
   Name_API_ControllerName: 'Id_Controller',
   Name_API_Function: 'Id_API_Function',
   Name_Stored: 'Id_Stored',
 }
 
-const DEFAULT_CONFIG = {
-  baseUrl: '',
-  subApis: Object.fromEntries(BOX_KEYS.map((k) => [k, `/${k}`])),
-}
-
-let cachedConfig = null
-
 export async function loadApiConfig() {
-  if (cachedConfig) return cachedConfig
-  try {
-    const base = import.meta.env.BASE_URL || '/'
-    const url = `${base}config/apiConfig.json?t=${Date.now()}`
-    const res = await fetch(url)
-    if (!res.ok) throw new Error('Config fetch failed')
-    const data = await res.json()
-    cachedConfig = {
-      baseUrl: data.baseUrl ?? DEFAULT_CONFIG.baseUrl,
-      subApis: { ...DEFAULT_CONFIG.subApis, ...data.subApis },
-    }
-    return cachedConfig
-  } catch {
-    cachedConfig = DEFAULT_CONFIG
-    return cachedConfig
+  // ใช้ค่า config แบบ static ในไฟล์นี้เลย
+  // ไม่ต้องอ่านจากไฟล์ JSON ภายนอก (เช่น /config/apiConfig.json) อีกต่อไป
+  return {
+    baseUrl: 'http://10.88.88.3:5552',
+    // baseUrl: 'http://localhost:8012',
+    subApis: {
+      ServiceName: '/api/GetMap/Get_ADM_UI_Service',
+      UIFunctionName: '/api/GetMap/Get_ADM_Function_UI',
+      ProjectBase_API_Name: '/api/GetMap/Get_ADM_API_ProjectName',
+      Name_API_ControllerName: '/api/GetMap/Get_ADM_API_Controller',
+      Name_API_Function: '/api/GetMap/Get_FunctionName_API',
+      Name_DataBase: '/api/GetMap/Get_DataBaseName_API',
+      Name_Stored: '/api/GetMap/Get_StoredName_API',
+      Get_ADM_Map_Project_API: '/api/GetMap/Get_ADM_Map_Project_API',
+      Get_ADM_Map_API_Store: '/api/GetMap/Get_ADM_Map_API_Store',
+      Get_Mapping_By_UiFunctionId: '/api/GetMap/Get_Mapping_By_UiFunctionId',
+      Get_Mapping_By_StoredId: '/api/GetMap/Get_Mapping_By_StoredId',
+      Get_All_MapFunction: '/api/GetMap/Get_All_MapFunction',
+    },
   }
 }
 

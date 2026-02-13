@@ -1,5 +1,20 @@
 import { getApiUrl } from '../config/apiConfig'
 
+export async function fetchAllMapFunction(config, nameFnUi = '') {
+  const url = getApiUrl(config, 'Get_All_MapFunction')
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ Name_FN_UI: nameFnUi ?? '' }),
+  })
+  if (!res.ok) throw new Error(`API error ${res.status}: ${url}`)
+  const data = await res.json()
+  return Array.isArray(data) ? data : data?.items ?? data?.data ?? (data ? [data] : [])
+}
+
 export async function fetchBoxData(config, boxKey, activeFilter = null) {
   const url = getApiUrl(config, boxKey)
   const bodyValue = activeFilter != null && activeFilter !== '' ? activeFilter : ''
@@ -62,7 +77,7 @@ export async function fetchMappingByStoredId(config, idStored) {
 
 export async function fetchMappingByUiFunctionId(config, idFnUi) {
   const url = getApiUrl(config, 'Get_Mapping_By_UiFunctionId')
-  const body = { Id_FN_UI: idFnUi }
+  const body = { Id_UI_Function: idFnUi }
 
   const res = await fetch(url, {
     method: 'POST',

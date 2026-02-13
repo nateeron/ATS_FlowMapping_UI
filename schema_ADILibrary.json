@@ -229,6 +229,90 @@
   },
   {
     "table_schema": "dbo",
+    "table_name": "ADM_Function_UI",
+    "columns": [
+      {
+        "column_name": "id_UI_Function",
+        "data_type": "int",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "Name_UIFunction",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "Method",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "Path",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 512
+      },
+      {
+        "column_name": "CallAPI",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "req",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 512
+      },
+      {
+        "column_name": "resp",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 512
+      },
+      {
+        "column_name": "ServiceName",
+        "data_type": "nvarchar",
+        "is_nullable": "YES",
+        "character_maximum_length": 50
+      },
+      {
+        "column_name": "id_UI_Service",
+        "data_type": "int",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "CreateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "UpdateDate",
+        "data_type": "datetime",
+        "is_nullable": "YES",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsActive",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      },
+      {
+        "column_name": "IsDelete",
+        "data_type": "bit",
+        "is_nullable": "NO",
+        "character_maximum_length": null
+      }
+    ]
+  },
+  {
+    "table_schema": "dbo",
     "table_name": "ADM_Map_API_Store",
     "columns": [
       {

@@ -1,18 +1,136 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { loadApiConfig, BOX_KEYS, BOX_LIST_FIELDS } from './config/apiConfig'
-import { fetchBoxData, fetchMappingByStoredId, fetchMappingByUiFunctionId } from './services/api'
-import DataBox from './components/DataBox'
+import Prism from 'prismjs'
+import 'prismjs/components/prism-json'
+import { loadApiConfig } from './config/apiConfig'
+import { fetchAllMapFunction } from './services/api'
 import './App.css'
+
+const TABLE_COLUMNS = [
+  'serviceName',
+  'name_UIFunction',
+  'callAPI',
+  'projectBase_API_Name',
+  'name_API_ControllerName',
+  'name_API_Function',
+  'name_DataBase',
+  'name_Stored',
+]
+
+const DEFAULT_COLUMN_WIDTHS = {
+  View: 56,
+  name_UIFunction: 160,
+  callAPI: 140,
+  serviceName: 120,
+  projectBase_API_Name: 140,
+  name_API_ControllerName: 140,
+  name_API_Function: 140,
+  name_DataBase: 100,
+  name_Stored: 100,
+}
+
+const SORT_DEFAULT = 'serviceName'
+const SORT_TIEBREAKER = 'name_UIFunction'
+const VIEW_SORT_FIELD = 'id_UI_Function'
+
+function getSortField(columnKey) {
+  return columnKey === 'View' ? VIEW_SORT_FIELD : columnKey
+}
+
+function compareCell(a, b, dir) {
+  const na = a == null || a === ''
+  const nb = b == null || b === ''
+  if (na && nb) return 0
+  if (na) return 1
+  if (nb) return -1
+  const numA = typeof a === 'number'
+  const numB = typeof b === 'number'
+  let cmp
+  if (numA && numB) cmp = a - b
+  else if (numA) cmp = -1
+  else if (numB) cmp = 1
+  else cmp = String(a).localeCompare(String(b), undefined, { numeric: true })
+  return dir === 'desc' ? -cmp : cmp
+}
+
+const DIALOG_FIELDS = [
+  { key: 'name_UIFunction', label: 'UI Function' },
+  { key: 'method', label: 'Method' },
+  { key: 'path', label: 'Path' },
+  { key: 'projectBase_API_Name', label: 'Project Base API Name' },
+  { key: 'name_API_Function', label: 'API Function' },
+  { key: 'name_Stored', label: 'Stored' },
+]
+
+// Format JSON with 4-space indent; use Prism for syntax highlighting
+function formatJsonString(str) {
+  const raw = String(str).trim()
+  if (!raw) return ''
+  try {
+    const parsed = JSON.parse(raw)
+    return JSON.stringify(parsed, null, 4)
+  } catch {
+    return raw
+  }
+}
+
+function JsonCode({ text, className = '' }) {
+  if (text == null || String(text).trim() === '') {
+    return (
+      <pre className={`app-json-code ${className}`.trim()}>
+        <code><span className="app-json-placeholder">—</span></code>
+      </pre>
+    )
+  }
+  const formatted = formatJsonString(text)
+  const html = Prism.highlight(formatted, Prism.languages.json, 'json')
+  return (
+    <pre className={`app-json-code ${className}`.trim()}>
+      <code className="language-json" dangerouslySetInnerHTML={{ __html: html }} />
+    </pre>
+  )
+}
+
+function formatCell(val) {
+  if (val == null || val === '') return '—'
+  if (typeof val === 'object') return JSON.stringify(val).slice(0, 60) + '…'
+  const s = String(val)
+  return s.length > 80 ? s.slice(0, 80) + '…' : s
+}
+
+// ดึงค่าของ cell ตาม column (รองรับชื่อ field ที่ API อาจใช้ต่างกัน)
+function getCellValue(row, col) {
+  if (row == null) return null
+  let val = row[col]
+  if (val != null && val !== '') return val
+  const fallbacks = {
+    serviceName: ['uI_ServiceName', 'UI_ServiceName'],
+    name_UIFunction: ['Name_FN_UI', 'UIFunctionName'],
+    callAPI: ['CallAPI'],
+    projectBase_API_Name: ['ProjectBase_Name', 'projectBase_Name'],
+    name_API_ControllerName: ['ControllerName', 'name_API_ControllerName', 'Name_API_ControllerName'],
+    name_API_Function: ['Name_API_Function', 'name_API_Function'],
+    name_DataBase: ['Name_DataBase', 'name_DataBase'],
+    name_Stored: ['Name_Stored', 'name_Stored'],
+  }
+  const keys = fallbacks[col]
+  if (keys) for (const k of keys) if (row[k] != null && row[k] !== '') return row[k]
+  return row[col]
+}
 
 export default function App() {
   const [config, setConfig] = useState(null)
-  const [boxData, setBoxData] = useState(() => Object.fromEntries(BOX_KEYS.map((k) => [k, []])))
-  const [boxError, setBoxError] = useState(() => Object.fromEntries(BOX_KEYS.map((k) => [k, null])))
-  const [loading, setLoading] = useState(() => Object.fromEntries(BOX_KEYS.map((k) => [k, false])))
-  const [activeItem, setActiveItem] = useState(null)
-  const [activeBoxKey, setActiveBoxKey] = useState(null)
-  const [mappingSummary, setMappingSummary] = useState([])
   const [configError, setConfigError] = useState(null)
+  const [list, setList] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  const [columnFilters, setColumnFilters] = useState(() =>
+    Object.fromEntries(TABLE_COLUMNS.map((c) => [c, '']))
+  )
+  const [columnWidths, setColumnWidths] = useState(() => ({ ...DEFAULT_COLUMN_WIDTHS }))
+  const [resizing, setResizing] = useState(null)
+  const [sortBy, setSortBy] = useState(SORT_DEFAULT)
+  const [sortDir, setSortDir] = useState('asc')
+  const [viewRow, setViewRow] = useState(null)
 
   useEffect(() => {
     loadApiConfig()
@@ -20,361 +138,101 @@ export default function App() {
       .catch((e) => setConfigError(e?.message ?? 'Failed to load config'))
   }, [])
 
-  const loadAllBoxes = useCallback(
-    async (filter = null) => {
-      if (!config) return
-      let filterValue = null
-      if (filter != null) {
-        if (typeof filter === 'object') {
-          // set val = id ตาม Map (เลือกทีละ 1, ใช้ id ในการหา)
-          const mapIdKeys = ['id_Map_Project_API', 'id_FN_UI', 'id_API_Function', 'id_Controller', 'id_Stored']
-          const idKey =
-            mapIdKeys.find((k) => filter[k] != null) ||
-            Object.keys(filter).find((k) => k.startsWith('id_') && filter[k] != null) ||
-            (filter.id != null ? 'id' : null)
-          if (idKey) {
-            filterValue = String(filter[idKey])
-          } else {
-            filterValue = JSON.stringify(filter)
-          }
-        } else {
-          filterValue = String(filter)
-        }
-      }
-
-      setLoading(Object.fromEntries(BOX_KEYS.map((k) => [k, true])))
-      setBoxError(Object.fromEntries(BOX_KEYS.map((k) => [k, null])))
-
-      try {
-        const results = await Promise.allSettled(
-          BOX_KEYS.map((key) => fetchBoxData(config, key, filterValue))
-        )
-
-        setBoxData((prev) => {
-          const next = { ...prev }
-          BOX_KEYS.forEach((key, i) => {
-            const r = results[i]
-            next[key] = r.status === 'fulfilled' ? r.value : []
-          })
-          return next
-        })
-
-        setBoxError((prev) => {
-          const next = { ...prev }
-          BOX_KEYS.forEach((key, i) => {
-            const r = results[i]
-            next[key] =
-              r.status === 'rejected'
-                ? r.reason?.message ?? String(r.reason)
-                : null
-          })
-          return next
-        })
-      } finally {
-        setLoading(Object.fromEntries(BOX_KEYS.map((k) => [k, false])))
-      }
-    },
-    [config]
-  )
+  const loadTable = useCallback(async () => {
+    if (!config) return
+    setColumnFilters(() => Object.fromEntries(TABLE_COLUMNS.map((c) => [c, ''])))
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await fetchAllMapFunction(config, '')
+      setList(Array.isArray(data) ? data : [])
+    } catch (e) {
+      setError(e?.message ?? String(e))
+      setList([])
+    } finally {
+      setLoading(false)
+    }
+  }, [config])
 
   useEffect(() => {
     if (!config) return
-    loadAllBoxes(null)
-  }, [config, loadAllBoxes])
+    loadTable()
+  }, [config, loadTable])
 
-  const handleItemClick = useCallback(
-    (item, boxKey) => {
-      // Box Stored: log id/text และ call API Mapping แล้วใช้ id จาก resp filter Box อื่น
-      if (boxKey === 'Name_Stored' && config && item) {
-        const storedField = BOX_LIST_FIELDS.Name_Stored?.valueKey ?? 'id_Stored'
-        const idStored = item[storedField]
-        const text = item.Name_Stored ?? item.name_Stored ?? ''
-        console.log('[Stored click]', { id_Stored: idStored, text })
-        if (idStored == null) return
+  const setColumnFilter = useCallback((col, value) => {
+    setColumnFilters((prev) => ({ ...prev, [col]: value }))
+  }, [])
 
-        ;(async () => {
-          try {
-            const resp = await fetchMappingByStoredId(config, idStored)
-            console.log('[Get_Mapping_By_StoredId]', {
-              path: config.subApis?.Get_Mapping_By_StoredId,
-              req: { id_Stored: idStored },
-              resp,
-            })
-
-            const mappings = Array.isArray(resp) ? resp : []
-
-            // log value,text ของทุก Box จาก resp (ตาม mapping id + ชื่อที่เกี่ยวข้อง)
-            const summary = mappings.map((m) => ({
-              ServiceName: {
-                value: m.id_UI_ServiceName,
-                text: m.serviceName,
-              },
-              UIFunctionName: {
-                value: m.id_FN_UI,
-                text: m.uiFunctionName,
-              },
-              Path: {
-                value: null,
-                text: m.path ?? m.Path_FU ?? '',
-              },
-              ProjectBase_API_Name: {
-                value: m.id_API_ProjectBase,
-                text: m.projectBase_API_Name,
-              },
-              Name_API_ControllerName: {
-                value: m.id_Controller,
-                text: m.name_API_ControllerName,
-              },
-              Name_API_Function: {
-                value: m.id_API_Function,
-                text: m.name_API_Function,
-              },
-              Name_Stored: {
-                value: m.id_Stored,
-                text: m.name_Stored,
-              },
-            }))
-            console.log('[Mapping value/text by box]', summary)
-            setMappingSummary(summary)
-
-            // สร้าง list ใหม่ของแต่ละ Box จาก resp โดยตรง (ไม่ filter จากของเดิม)
-            setBoxData((prev) => {
-              const next = { ...prev }
-              // เคลียร์เฉพาะ Box ที่ต้องการให้ถูก filter
-              next.ServiceName = []
-              next.UIFunctionName = []
-              next.Name_API_Function = []
-              next.Name_API_ControllerName = []
-              next.ProjectBase_API_Name = []
-
-              const pushDistinct = (boxKey, valueKey, rowObj) => {
-                if (!valueKey) return
-                const idVal = rowObj[valueKey]
-                if (idVal == null) return
-                const idStr = String(idVal)
-                if (!next[boxKey].some((r) => String(r[valueKey]) === idStr)) {
-                  next[boxKey].push(rowObj)
-                }
-              }
-
-              mappings.forEach((m) => {
-                // Service Name
-                if (m.id_UI_ServiceName != null) {
-                  pushDistinct('ServiceName', BOX_LIST_FIELDS.ServiceName.valueKey, {
-                    id_UI_ServiceName: m.id_UI_ServiceName,
-                    uI_ServiceName: m.serviceName,
-                  })
-                }
-
-                // UI Function Name
-                if (m.id_FN_UI != null) {
-                  pushDistinct('UIFunctionName', BOX_LIST_FIELDS.UIFunctionName.valueKey, {
-                    id_FN_UI: m.id_FN_UI,
-                    Name_FN_UI: m.uiFunctionName,
-                  })
-                }
-
-                // API Function
-                if (m.id_API_Function != null) {
-                  pushDistinct('Name_API_Function', BOX_LIST_FIELDS.Name_API_Function.valueKey, {
-                    id_API_Function: m.id_API_Function,
-                    Name_API_Function: m.name_API_Function,
-                  })
-                }
-
-                // API Controller Name
-                if (m.id_Controller != null) {
-                  pushDistinct(
-                    'Name_API_ControllerName',
-                    BOX_LIST_FIELDS.Name_API_ControllerName.valueKey,
-                    {
-                      id_Controller: m.id_Controller,
-                      ControllerName: m.name_API_ControllerName,
-                    }
-                  )
-                }
-
-                // Project Base API Name
-                if (m.id_API_ProjectBase != null) {
-                  pushDistinct(
-                    'ProjectBase_API_Name',
-                    BOX_LIST_FIELDS.ProjectBase_API_Name.valueKey,
-                    {
-                      id_API_ProjectBase: m.id_API_ProjectBase,
-                      ProjectBase_Name: m.projectBase_API_Name,
-                    }
-                  )
-                }
-              })
-
-              return next
-            })
-          } catch (e) {
-            console.error('Get_Mapping_By_StoredId error', e)
-          }
-        })()
-
-        return
-      }
-
-      // Box UI Function Name: call API Mapping แบบเดียวกัน (ใช้ Id_FN_UI)
-      if (boxKey === 'UIFunctionName' && config && item) {
-        const fnField = BOX_LIST_FIELDS.UIFunctionName?.valueKey ?? 'id_FN_UI'
-        const idFnUi = item[fnField]
-        const text = item.Name_FN_UI ?? item.UIFunctionName ?? ''
-        console.log('[UIFunction click]', { id_FN_UI: idFnUi, text })
-        if (idFnUi == null) return
-
-        ;(async () => {
-          try {
-            const resp = await fetchMappingByUiFunctionId(config, idFnUi)
-            console.log('[Get_Mapping_By_UiFunctionId]', {
-              path: config.subApis?.Get_Mapping_By_UiFunctionId,
-              req: { Id_FN_UI: idFnUi },
-              resp,
-            })
-
-            const mappings = Array.isArray(resp) ? resp : []
-
-            const summary = mappings.map((m) => ({
-              ServiceName: {
-                value: m.id_UI_ServiceName,
-                text: m.serviceName,
-              },
-              UIFunctionName: {
-                value: m.id_FN_UI,
-                text: m.uiFunctionName,
-              },
-              Path: {
-                value: null,
-                text: m.path ?? m.Path_FU ?? '',
-              },
-              ProjectBase_API_Name: {
-                value: m.id_API_ProjectBase,
-                text: m.projectBase_API_Name,
-              },
-              Name_API_ControllerName: {
-                value: m.id_Controller,
-                text: m.name_API_ControllerName,
-              },
-              Name_API_Function: {
-                value: m.id_API_Function,
-                text: m.name_API_Function,
-              },
-              Name_Stored: {
-                value: m.id_Stored,
-                text: m.name_Stored,
-              },
-            }))
-            console.log('[Mapping value/text by box from UI]', summary)
-            setMappingSummary(summary)
-
-            // ใช้ resp มาสร้าง list ใหม่เหมือนกรณี Stored แต่คราวนี้รวม Stored ด้วย
-            setBoxData((prev) => {
-              const next = { ...prev }
-              next.ServiceName = []
-              next.Name_API_Function = []
-              next.Name_API_ControllerName = []
-              next.ProjectBase_API_Name = []
-              next.Name_Stored = []
-
-              const pushDistinct = (boxKey, valueKey, rowObj) => {
-                if (!valueKey) return
-                const idVal = rowObj[valueKey]
-                if (idVal == null) return
-                const idStr = String(idVal)
-                if (!next[boxKey].some((r) => String(r[valueKey]) === idStr)) {
-                  next[boxKey].push(rowObj)
-                }
-              }
-
-              mappings.forEach((m) => {
-                if (m.id_UI_ServiceName != null) {
-                  pushDistinct('ServiceName', BOX_LIST_FIELDS.ServiceName.valueKey, {
-                    id_UI_ServiceName: m.id_UI_ServiceName,
-                    uI_ServiceName: m.serviceName,
-                  })
-                }
-
-                if (m.id_API_Function != null) {
-                  pushDistinct('Name_API_Function', BOX_LIST_FIELDS.Name_API_Function.valueKey, {
-                    id_API_Function: m.id_API_Function,
-                    Name_API_Function: m.name_API_Function,
-                  })
-                }
-
-                if (m.id_Controller != null) {
-                  pushDistinct(
-                    'Name_API_ControllerName',
-                    BOX_LIST_FIELDS.Name_API_ControllerName.valueKey,
-                    {
-                      id_Controller: m.id_Controller,
-                      ControllerName: m.name_API_ControllerName,
-                    }
-                  )
-                }
-
-                if (m.id_API_ProjectBase != null) {
-                  pushDistinct(
-                    'ProjectBase_API_Name',
-                    BOX_LIST_FIELDS.ProjectBase_API_Name.valueKey,
-                    {
-                      id_API_ProjectBase: m.id_API_ProjectBase,
-                      ProjectBase_Name: m.projectBase_API_Name,
-                    }
-                  )
-                }
-
-                if (m.id_Stored != null) {
-                  pushDistinct('Name_Stored', BOX_LIST_FIELDS.Name_Stored.valueKey, {
-                    id_Stored: m.id_Stored,
-                    Name_DataBase: m.name_DataBase,
-                    Name_Stored: m.name_Stored,
-                  })
-                }
-              })
-
-              return next
-            })
-          } catch (e) {
-            console.error('Get_Mapping_By_UiFunctionId error', e)
-          }
-        })()
-
-        return
-      }
-
-      // Box อื่น: แค่ set active ไว้ใช้ highlight ภายใน Box เท่านั้น (ไม่มี mapping action)
-      setActiveItem(item)
-      setActiveBoxKey(boxKey)
-    },
-    [config]
-  )
-
-  const handleReload = useCallback(() => {
-    setActiveItem(null)
-    setActiveBoxKey(null)
-    setMappingSummary([])
-    loadAllBoxes(null)
-  }, [loadAllBoxes])
-
-  const activeId = useMemo(() => {
-    if (activeItem == null) return null
-    if (typeof activeItem !== 'object') return String(activeItem)
-    const idKey = Object.keys(activeItem).find(
-      (k) => k.startsWith('id_') && activeItem[k] != null
+  const filtered = useMemo(() => {
+    return list.filter((row) =>
+      TABLE_COLUMNS.every((col) => {
+        const q = (columnFilters[col] ?? '').trim().toLowerCase()
+        if (!q) return true
+        const cell = getCellValue(row, col)
+        const str = cell == null ? '' : String(cell).toLowerCase()
+        return str.includes(q)
+      })
     )
-    if (idKey) return String(activeItem[idKey])
-    if (activeItem.id != null) return String(activeItem.id)
-    return null
-  }, [activeItem])
+  }, [list, columnFilters])
+
+  const hasActiveFilter = TABLE_COLUMNS.some((col) => (columnFilters[col] ?? '').trim() !== '')
+
+  const sorted = useMemo(() => {
+    const field = getSortField(sortBy)
+    return [...filtered].sort((a, b) => {
+      const valA = sortBy === 'View' ? a[field] : getCellValue(a, sortBy)
+      const valB = sortBy === 'View' ? b[field] : getCellValue(b, sortBy)
+      let cmp = compareCell(valA, valB, sortDir)
+      if (cmp !== 0) return cmp
+      return compareCell(getCellValue(a, SORT_TIEBREAKER), getCellValue(b, SORT_TIEBREAKER), 'asc')
+    })
+  }, [filtered, sortBy, sortDir])
+
+  const handleSort = useCallback((columnKey) => {
+    if (sortBy === columnKey) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
+    } else {
+      setSortBy(columnKey)
+      setSortDir('asc')
+    }
+  }, [sortBy])
+
+  const handleSortClick = useCallback((columnKey, e) => {
+    if (e.target.closest('input') || e.target.closest('.app-table-resize')) return
+    handleSort(columnKey)
+  }, [handleSort])
+
+  const handleResizeStart = useCallback((colKey, e) => {
+    e.preventDefault()
+    const startX = e.clientX
+    const startW = columnWidths[colKey] ?? 100
+    setResizing({ colKey, startX, startW })
+  }, [columnWidths])
+
+  useEffect(() => {
+    if (!resizing) return
+    const onMove = (e) => {
+      const delta = e.clientX - resizing.startX
+      const newW = Math.max(40, resizing.startW + delta)
+      setColumnWidths((prev) => ({ ...prev, [resizing.colKey]: newW }))
+    }
+    const onEnd = () => setResizing(null)
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', onEnd)
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+    return () => {
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseup', onEnd)
+      document.body.style.cursor = ''
+      document.body.style.userSelect = ''
+    }
+  }, [resizing])
 
   if (configError) {
     return (
       <div className="app app--fullpage app--dark">
-        <div className="app-error">
-          Config error: {configError}. Check <code>public/config/apiConfig.json</code> and base URL.
-        </div>
+        <div className="app-error">Config error: {configError}</div>
       </div>
     )
   }
@@ -392,64 +250,179 @@ export default function App() {
       <div className="app-inner">
         <header className="app-header">
           <h1 className="app-title">ATS Flow Mapping</h1>
-        </header>
-        {mappingSummary.length > 0 && (
-          <div className="app-topbar">
-            {mappingSummary.map((m, idx) => (
-              <div className="app-topbar-card" key={idx}>
-                <div className="app-topbar-item">
-                  <span className="app-topbar-label">Service Name:</span>
-                  <span className="app-topbar-text">{m.ServiceName.text || '-'}</span>
-                  <span className="app-topbar-id">(ID: {m.ServiceName.value ?? '-'})</span>
-                </div>
-                <div className="app-topbar-item">
-                  <span className="app-topbar-label">UI Function Name:</span>
-                  <span className="app-topbar-text">{m.UIFunctionName.text || '-'}</span>
-                  <span className="app-topbar-id">(ID: {m.UIFunctionName.value ?? '-'})</span>
-                </div>
-                <div className="app-topbar-item">
-                  <span className="app-topbar-label">Path:</span>
-                  <span className="app-topbar-text">{m.Path?.text || '-'}</span>
-                </div>
-                <div className="app-topbar-item">
-                  <span className="app-topbar-label">Project Base API Name:</span>
-                  <span className="app-topbar-text">{m.ProjectBase_API_Name.text || '-'}</span>
-                  <span className="app-topbar-id">(ID: {m.ProjectBase_API_Name.value ?? '-'})</span>
-                </div>
-                <div className="app-topbar-item">
-                  <span className="app-topbar-label">API Controller Name:</span>
-                  <span className="app-topbar-text">{m.Name_API_ControllerName.text || '-'}</span>
-                  <span className="app-topbar-id">(ID: {m.Name_API_ControllerName.value ?? '-'})</span>
-                </div>
-                <div className="app-topbar-item">
-                  <span className="app-topbar-label">API Function:</span>
-                  <span className="app-topbar-text">{m.Name_API_Function.text || '-'}</span>
-                  <span className="app-topbar-id">(ID: {m.Name_API_Function.value ?? '-'})</span>
-                </div>
-                <div className="app-topbar-item">
-                  <span className="app-topbar-label">Stored:</span>
-                  <span className="app-topbar-text">{m.Name_Stored.text || '-'}</span>
-                  <span className="app-topbar-id">(ID: {m.Name_Stored.value ?? '-'})</span>
-                </div>
-              </div>
-            ))}
+          <div className="app-header-actions">
+            <button
+              type="button"
+              className="app-btn app-btn-reload"
+              onClick={loadTable}
+              disabled={loading}
+              title="Reload"
+              aria-label="Reload table"
+            >
+              <span aria-hidden>↻</span> Reload
+            </button>
           </div>
-        )}
-        <div className="app-boxes">
-          {BOX_KEYS.map((boxKey) => (
-            <DataBox
-              key={boxKey}
-              boxKey={boxKey}
-              list={boxData[boxKey] ?? []}
-              loading={loading[boxKey]}
-              error={boxError[boxKey]}
-              onItemClick={handleItemClick}
-              onReload={handleReload}
-              activeId={activeId}
-            />
-          ))}
+        </header>
+
+        <div className="app-main">
+          <div className="app-table-toolbar">
+            <span className="app-table-count">
+              {loading ? '…' : hasActiveFilter ? `${filtered.length} แถวที่ตรง (จาก ${list.length})` : `${filtered.length} แถว`}
+            </span>
+          </div>
+
+          <div className="app-table-wrap">
+            {loading && list.length === 0 ? (
+              <div className="app-table-message">Loading…</div>
+            ) : error ? (
+              <div className="app-table-message app-table-message--error">{error}</div>
+            ) : list.length === 0 ? (
+              <div className="app-table-message">No data</div>
+            ) : (
+              <table className="app-table app-table--resizable" style={{ tableLayout: 'fixed' }}>
+                <colgroup>
+                  <col style={{ width: columnWidths.View }} />
+                  {TABLE_COLUMNS.map((col) => (
+                    <col key={col} style={{ width: columnWidths[col] }} />
+                  ))}
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th
+                      className={`app-table-th app-table-th--action app-table-th--sortable ${sortBy === 'View' ? 'app-table-th--sorted' : ''}`}
+                      onClick={(e) => handleSortClick('View', e)}
+                      title="Sort by View (ID)"
+                    >
+                      <span className="app-table-th-inner">
+                        View
+                        {sortBy === 'View' && (
+                          <span className="app-table-sort-icon" aria-hidden>
+                            {sortDir === 'asc' ? ' ↑' : ' ↓'}
+                          </span>
+                        )}
+                      </span>
+                    </th>
+                    {TABLE_COLUMNS.map((col) => (
+                      <th
+                        key={col}
+                        className={`app-table-th app-table-th--resizable app-table-th--sortable ${sortBy === col ? 'app-table-th--sorted' : ''}`}
+                        style={{ width: columnWidths[col] }}
+                        onClick={(e) => handleSortClick(col, e)}
+                        title={`Sort by ${col}`}
+                      >
+                        <span className="app-table-th-inner">
+                          {col}
+                          {sortBy === col && (
+                            <span className="app-table-sort-icon" aria-hidden>
+                              {sortDir === 'asc' ? ' ↑' : ' ↓'}
+                            </span>
+                          )}
+                        </span>
+                        <input
+                          type="text"
+                          className="app-table-filter"
+                          placeholder="Search…"
+                          value={columnFilters[col] ?? ''}
+                          onChange={(e) => setColumnFilter(col, e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Search ${col}`}
+                        />
+                        <span
+                          className="app-table-resize"
+                          onMouseDown={(e) => handleResizeStart(col, e)}
+                          role="separator"
+                          aria-orientation="vertical"
+                        />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.length === 0 ? (
+                    <tr className="app-table-tr app-table-tr--empty">
+                      <td colSpan={TABLE_COLUMNS.length + 1} className="app-table-td app-table-td--empty">
+                        ไม่พบแถวที่ตรงกับคำค้น
+                      </td>
+                    </tr>
+                  ) : (
+                    sorted.map((row, i) => (
+                      <tr key={`${row.id_UI_Function ?? 'r'}-${i}`} className="app-table-tr">
+                        <td className="app-table-td app-table-td--action">
+                          <button
+                            type="button"
+                            className="app-btn-icon"
+                            onClick={() => setViewRow(row)}
+                            title="View details"
+                            aria-label="View details"
+                          >
+                            <span aria-hidden>👁</span>
+                          </button>
+                        </td>
+                        {TABLE_COLUMNS.map((col) => (
+                          <td key={col} className="app-table-td" title={formatCell(getCellValue(row, col))}>
+                            {formatCell(getCellValue(row, col))}
+                          </td>
+                        ))}
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
       </div>
+
+      {viewRow != null && (
+        <div
+          className="app-dialog-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dialog-title"
+        >
+          <div className="app-dialog">
+            <div className="app-dialog-header">
+              <h2 id="dialog-title" className="app-dialog-title">
+                {viewRow.name_UIFunction ?? '—'}
+              </h2>
+              <button
+                type="button"
+                className="app-btn app-dialog-close"
+                onClick={() => setViewRow(null)}
+                aria-label="Close"
+              >
+                Close
+              </button>
+            </div>
+            <div className="app-dialog-body">
+              <div className="app-dialog-info">
+                {DIALOG_FIELDS.map(({ key, label }) => (
+                  <div key={key} className="app-dialog-row">
+                    <span className="app-dialog-label">{label}:</span>
+                    <span className="app-dialog-value app-dialog-value--text">
+                      {viewRow[key] != null && viewRow[key] !== '' ? String(viewRow[key]) : '—'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="app-dialog-codes">
+                <div className="app-dialog-box">
+                  <span className="app-dialog-box-label">Request:</span>
+                  <div className="app-dialog-code-wrap">
+                    <JsonCode text={viewRow.req} />
+                  </div>
+                </div>
+                <div className="app-dialog-box">
+                  <span className="app-dialog-box-label">Response:</span>
+                  <div className="app-dialog-code-wrap">
+                    <JsonCode text={viewRow.resp} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

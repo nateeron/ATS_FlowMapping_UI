@@ -6,7 +6,7 @@ import { fetchMapProjectApi, fetchMapApiStore, fetchBoxData } from '../services/
 // af.Name_API_Function AS Name_API_Function, dbs.Name_DataBase, dbs.Name_Stored
 const FIELD_BY_BOX = {
   ServiceName: ['uI_ServiceName', 'UI_ServiceName', 'ServiceName'],
-  UIFunctionName: ['Name_FN_UI', 'UIFunctionName'],
+  UIFunctionName: ['name_UIFunction', 'Name_FN_UI', 'UIFunctionName'],
   ProjectBase_API_Name: ['ProjectBase_Name', 'ProjectBase_API_Name'],
   Name_API_ControllerName: ['ControllerName', 'controllerName', 'Name_API_ControllerName'],
   Name_API_Function: ['Name_API_Function'],
@@ -146,6 +146,7 @@ export function getActiveId(state) {
   if (typeof byBox !== 'object') return String(byBox)
   if (activeBoxKey === 'Name_Stored' && byBox.id_Stored != null) return String(byBox.id_Stored)
   if (activeBoxKey === 'Name_API_Function' && byBox.id_API_Function != null) return String(byBox.id_API_Function)
+  if (activeBoxKey === 'UIFunctionName' && byBox.id_UI_Function != null) return String(byBox.id_UI_Function)
   if (byBox.id_FN_UI != null) return String(byBox.id_FN_UI)
   if (byBox.id != null) return String(byBox.id)
   if (byBox.id_Controller != null) return String(byBox.id_Controller)
